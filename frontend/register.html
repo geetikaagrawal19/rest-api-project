@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="page-wrapper">
+    <div class="container">
+
+      <h2>Register</h2>
+
+      <form id="registerForm" class="form-card">
+        <input type="text" name="name" placeholder="Name" required>
+        <input type="email" name="email" placeholder="Email" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit" class="primary">Register</button>
+      </form>
+
+      <!-- message area (hidden until used) -->
+      <div id="msg" class="response" style="display:none;"></div>
+
+      <div class="nav-links" style="margin-top:16px;">
+        <a href="login.html">Already have an account? Login</a>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const form = document.getElementById("registerForm");
+  const msg = document.getElementById("msg");
+
+  function showMessage(text, isError = false) {
+    msg.style.display = "block";
+    msg.textContent = text;
+    msg.style.background = isError ? "#fdecea" : "#eef9f3";
+    msg.style.color = isError ? "#9b2c2c" : "#1b5e20";
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msg.style.display = "none";
+
+    const data = {
+      name: form.name.value.trim(),
+      email: form.email.value.trim(),
+      password: form.password.value
+    };
+
+    try {
+      const res = await fetch("http://localhost:3000/api/register", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+      });
+
+      const json = await res.json();
+
+      if (res.ok) {
+        showMessage("User created successfully.");
+        // Optionally clear the form
+        form.reset();
+      } else {
+        // Show server-provided message when possible
+        const text = (json && json.message) ? json.message : "Registration failed";
+showMessage(text, true);
+      }
+    } catch (err) {
+      showMessage(err.message, true);
+
+    }
+  });
+</script>
+
+</body>
+</html>

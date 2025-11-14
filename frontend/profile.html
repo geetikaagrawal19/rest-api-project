@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Profile</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="page-wrapper">
+    <div class="container">
+
+      <h2>Profile</h2>
+
+      <div style="display:flex; gap:10px; margin-bottom:12px;">
+        <button id="loadProfile" class="primary" style="flex:1;">Load Profile</button>
+        <button id="logout" style="background:#c0392b; color:#fff; border:none; padding:12px 14px; border-radius:8px; cursor:pointer;">Logout</button>
+      </div>
+
+      <!-- user info area -->
+      <div id="userArea" class="response" style="display:none;"></div>
+
+      <div class="nav-links" style="margin-top:16px;">
+        <a href="login.html">Back to Login</a>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const output = document.getElementById("userArea");
+  const loadBtn = document.getElementById("loadProfile");
+
+  function showUser(text, isError = false) {
+    output.style.display = "block";
+    output.textContent = text;
+    output.style.background = isError ? "#fdecea" : "#f6f7fb";
+    output.style.color = isError ? "#9b2c2c" : "#222";
+  }
+
+  async function loadProfile() {
+    const token = localStorage.getItem("jwt_token");
+
+    if (!token) {
+      showUser("No token found. Please log in first.", true);
+      return;
+    }
+
+    try {
+      const res = await fetch("http://localhost:3000/api/profile", {
+        headers: { "Authorization": "Bearer " + token }
+      });
+
+      const json = await res.json();
+
+      if (res.ok) {
+        // Pretty format user object
+        const pretty = [
+          `Name: ${json.name}`,
+          `Email: ${json.email}`,
+          `Created: ${json.createdAt || json.created_at || ''}`
+        ].join("\n");
+        showUser(pretty, false);
+      } else {
+        const text = (json && json.message) ? `${res.status} ${json.message}` : `${res.status} Error fetching profile`;
+        showUser(text, true);
+      }
+    } catch (err) {
+      showUser("Network error: " + err.message, true);
+    }
+  }
+
+  // Load profile on button click
+  loadBtn.addEventListener("click", loadProfile);
+
+  // Auto-load profile if token exists
+  (function autoLoadOnStart() {
+    const token = localStorage.getItem("jwt_token");
+    if (token) {
+      setTimeout(loadProfile, 200);
+    }
+  })();
+
+  document.getElementById("logout").addEventListener("click", () => {
+    localStorage.removeItem("jwt_token");
+    showUser("Logged out.", false);
+  });
+</script>
+
+</body>
+</html>
